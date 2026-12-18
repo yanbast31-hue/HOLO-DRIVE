@@ -43,7 +43,7 @@ jobs:
 
           marker = "    buildFeatures { compose = true }"
 
-          config = '''
+          config = """
               compileOptions {
                   sourceCompatibility = JavaVersion.VERSION_17
                   targetCompatibility = JavaVersion.VERSION_17
@@ -51,10 +51,10 @@ jobs:
               kotlinOptions {
                   jvmTarget = "17"
               }
-          '''
+          """
 
           if 'jvmTarget = "17"' not in s:
-              s = s.replace(marker, config + "\\n" + marker)
+              s = s.replace(marker, config + chr(10) + marker)
 
           p.write_text(s)
           PY
