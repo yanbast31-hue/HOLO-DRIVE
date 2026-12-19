@@ -27,7 +27,7 @@ jobs:
           gradle-version: "8.9"
 
       - name: Extract project
-        run: unzip -o HOLO_DRIVE_v0.2_WIFI.zip -d source
+        run: unzip -o HOLO_DRIVE_v0.3_DOUBLE_MODE.zip -d source
 
       - name: Configure Java 17
         run: |
