@@ -1,14 +1,18 @@
-name: Build HOLO DRIVE 1.0 APK
+name: Build HOLO DRIVE 1.1
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - "HOLO_DRIVE_v1.0_PARE_BRISE.zip"
+      - "HOLO_DRIVE_v1.1_WIFI_MIRROR.zip"
       - ".github/workflows/android.yml"
 
 permissions:
   contents: read
+
+concurrency:
+  group: holo-drive-build
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -29,42 +33,16 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Extraire HOLO DRIVE 1.0
-        run: unzip -o HOLO_DRIVE_v1.0_PARE_BRISE.zip -d source
+      - name: Extraire le projet
+        run: unzip -o HOLO_DRIVE_v1.1_WIFI_MIRROR.zip -d source
 
-      - name: Configurer Java 17
+      - name: Compiler HOLO DRIVE
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
+          gradle -p source/HoloDrive :app:assembleDebug --no-daemon
 
-          p = Path("source/HoloDrive/app/build.gradle.kts")
-          s = p.read_text()
-
-          marker = "    buildFeatures { compose = true }"
-
-          config = """
-              compileOptions {
-                  sourceCompatibility = JavaVersion.VERSION_17
-                  targetCompatibility = JavaVersion.VERSION_17
-              }
-
-              kotlinOptions {
-                  jvmTarget = "17"
-              }
-          """
-
-          if 'jvmTarget = "17"' not in s:
-              s = s.replace(marker, config + chr(10) + marker)
-
-          p.write_text(s)
-          PY
-
-      - name: Compiler HOLO DRIVE APK
-        run: gradle -p source/HoloDrive :app:assembleDebug
-
-      - name: Récupérer le fichier APK
+      - name: Récupérer l'APK
         uses: actions/upload-artifact@v4
         with:
-          name: HOLO-DRIVE-v1.0-APK
+          name: HOLO-DRIVE-v1.1-APK
           path: source/HoloDrive/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
